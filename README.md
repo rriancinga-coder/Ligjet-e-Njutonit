@@ -1,0 +1,1 @@
+# Ligjet-e-Njutonit
