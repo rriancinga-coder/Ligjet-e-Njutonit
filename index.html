@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ligjet e Njutonit — Fizikë</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070e;--surface:#0f0f1a;--surface2:#161625;
+  --gold:#c9a84c;--gold-light:#e8cc7a;--cream:#f0ecdf;
+  --muted:#a09aaf;--accent1:#4d7fff;--accent2:#ff5a5a;--accent3:#3dbf9c;
+  --border:rgba(201,168,76,0.18);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--cream);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d) ease-in-out infinite alternate;opacity:0}
+@keyframes twinkle{from{opacity:0}to{opacity:var(--o)}}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;border-bottom:1px solid var(--border)}
+.hero-badge{display:inline-block;font-size:.72rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);border:1px solid var(--border);padding:.4rem 1.2rem;border-radius:2px;margin-bottom:2rem;animation:fadeDown .8s ease both}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,9vw,8rem);font-weight:900;line-height:.95;letter-spacing:-.02em;animation:fadeDown .9s .1s ease both}
+.hero-title span{color:var(--gold);font-style:italic}
+.hero-subtitle{margin-top:1.8rem;font-size:1.05rem;color:var(--muted);letter-spacing:.04em;max-width:520px;line-height:1.8;animation:fadeDown 1s .2s ease both}
+.hero-author{margin-top:2.5rem;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);animation:fadeDown 1s .3s ease both}
+.hero-author strong{color:var(--gold-light)}
+.newton-circle{width:140px;height:140px;border-radius:50%;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;margin:0 auto 2.5rem;font-size:4.2rem;position:relative;animation:fadeDown .7s ease both;box-shadow:0 0 60px rgba(201,168,76,.15),inset 0 0 30px rgba(201,168,76,.06)}
+.newton-circle::before{content:'';position:absolute;inset:-10px;border-radius:50%;border:1px solid var(--border)}
+.scroll-hint{position:absolute;bottom:2rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);animation:pulse 2s ease infinite}
+.scroll-hint::after{content:'';width:1px;height:50px;background:linear-gradient(to bottom,var(--gold),transparent)}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* LAYOUT */
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:6rem 2rem}
+.section-label{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem}
+.section-heading{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:700;line-height:1.1;margin-bottom:3rem}
+.section-heading em{color:var(--gold);font-style:italic}
+.divider{width:60px;height:1px;background:var(--gold);opacity:.4;margin:1.5rem 0}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* FACTS STRIP */
+.facts-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:5rem}
+.fact-item{background:var(--surface);padding:2rem 1.5rem;text-align:center}
+.fact-num{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:900;color:var(--gold);line-height:1}
+.fact-desc{font-size:.78rem;color:var(--muted);margin-top:.4rem;letter-spacing:.05em;line-height:1.5}
+
+/* LAW CARDS */
+.laws-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1.5px;background:var(--border);border:1px solid var(--border);margin-bottom:5rem}
+.law-card{background:var(--surface);padding:3rem 2.5rem;position:relative;overflow:hidden;transition:background .3s}
+.law-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-color);transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+.law-card:hover::before{transform:scaleX(1)}
+.law-card:hover{background:#131320}
+.law-card:nth-child(1){--card-color:var(--accent1)}
+.law-card:nth-child(2){--card-color:var(--gold)}
+.law-card:nth-child(3){--card-color:var(--accent3)}
+.law-number{font-family:'Playfair Display',serif;font-size:6rem;font-weight:900;color:var(--card-color);opacity:.1;line-height:1;position:absolute;top:1rem;right:1.8rem;pointer-events:none;transition:opacity .3s}
+.law-card:hover .law-number{opacity:.18}
+.law-roman{font-family:'Playfair Display',serif;font-size:.85rem;letter-spacing:.2em;color:var(--card-color);margin-bottom:1rem;text-transform:uppercase}
+.law-title{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:700;margin-bottom:.4rem;line-height:1.2}
+.law-alt{font-size:.72rem;letter-spacing:.12em;color:var(--muted);margin-bottom:1.6rem;text-transform:uppercase}
+.law-desc{font-size:.96rem;line-height:1.85;color:#dedad0;margin-bottom:1.8rem}
+.formula{background:rgba(0,0,0,.4);border:1px solid var(--border);border-left:3px solid var(--card-color);padding:1rem 1.5rem;border-radius:2px;font-family:'Playfair Display',serif;font-size:1.5rem;font-style:italic;color:var(--gold-light);letter-spacing:.05em;margin-bottom:1.5rem}
+.formula small{display:block;font-family:'DM Sans',sans-serif;font-size:.72rem;font-style:normal;color:var(--muted);letter-spacing:.08em;margin-top:.4rem}
+.law-extra{font-size:.84rem;line-height:1.8;color:#c4c0cc;border-top:1px solid var(--border);padding-top:1.2rem;margin-top:.5rem}
+.law-extra strong{color:var(--cream);font-weight:500}
+
+/* DEMOS */
+.demo-wrap{margin-bottom:5rem}
+.demo-section{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:2rem}
+.demo-header{padding:1.5rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem}
+.demo-header-icon{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.demo-header-text h3{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;margin-bottom:.2rem}
+.demo-header-text p{font-size:.8rem;color:var(--muted);line-height:1.5}
+.demo-body{padding:2rem}
+.demo-info{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:3px;padding:1.2rem 1.5rem;margin-bottom:1.5rem;font-size:.85rem;line-height:1.8;color:#c4c0cc}
+.demo-info strong{color:var(--cream)}
+
+/* BALL */
+.ball-scene{height:130px;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 100%);border:1px solid var(--border);border-radius:4px;position:relative;overflow:hidden;margin-bottom:1rem}
+.ground-line{position:absolute;bottom:20px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.25),transparent)}
+.ball-obj{width:54px;height:54px;border-radius:50%;position:absolute;bottom:22px;left:15px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;box-shadow:0 8px 25px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.07);transition:none;cursor:default}
+.ball-shadow{position:absolute;bottom:16px;width:44px;height:7px;border-radius:50%;background:rgba(0,0,0,.55);left:19px;filter:blur(3px)}
+.friction-bar{height:3px;background:linear-gradient(90deg,rgba(255,90,90,0),rgba(255,90,90,.7),rgba(255,90,90,0));position:absolute;bottom:20px;left:0;right:0;opacity:0;transition:opacity .3s}
+.status-badge{position:absolute;top:10px;right:12px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .8rem;border-radius:2px;border:1px solid;transition:all .3s}
+.vel-meter{display:flex;align-items:center;gap:1rem;margin-top:.8rem}
+.vel-label{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.vel-bar-wrap{flex:1;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.vel-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent1),var(--gold));transition:width .08s linear;width:0}
+.vel-num{font-family:'Playfair Display',serif;font-size:1rem;font-style:italic;color:var(--gold-light);min-width:60px;text-align:right}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}
+.demo-btn{display:inline-flex;align-items:center;gap:.4rem;background:transparent;border:1px solid var(--border);color:var(--gold);padding:.65rem 1.3rem;font-family:'DM Sans',sans-serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;border-radius:2px}
+.demo-btn:hover{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.demo-btn.red{color:var(--accent2);border-color:rgba(255,90,90,.3)}
+.demo-btn.red:hover{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.demo-btn.green{color:var(--accent3);border-color:rgba(61,191,156,.3)}
+.demo-btn.green:hover{background:var(--accent3);color:#fff;border-color:var(--accent3)}
+.demo-btn.blue{color:var(--accent1);border-color:rgba(77,127,255,.3)}
+.demo-btn.blue:hover{background:var(--accent1);color:#fff;border-color:var(--accent1)}
+.surf-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.4rem .9rem;font-family:'DM Sans',sans-serif;font-size:.75rem;letter-spacing:.06em;cursor:pointer;border-radius:2px;transition:all .2s}
+.surf-btn:hover{border-color:var(--gold);color:var(--cream)}
+.surf-btn.active{background:rgba(201,168,76,.12);border-color:var(--gold);color:var(--gold-light)}
+
+/* F=ma */
+.fma-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+@media(max-width:540px){.fma-grid{grid-template-columns:1fr}}
+.slider-group label{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:.7rem}
+input[type=range]{width:100%;-webkit-appearance:none;height:4px;border-radius:2px;outline:none;cursor:pointer;background:rgba(255,255,255,.1)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;cursor:pointer;border:2px solid var(--bg)}
+#massSlider::-webkit-slider-thumb{background:var(--accent1)}
+#forceSlider::-webkit-slider-thumb{background:var(--accent3)}
+.fma-result{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:3px;padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:.5rem}
+.fma-result-label{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.fma-result-val{font-family:'Playfair Display',serif;font-size:2.2rem;font-style:italic;color:var(--gold-light)}
+.fma-result-unit{font-size:.8rem;color:var(--muted);margin-left:.3rem}
+#fmaCanvas{width:100%;height:110px;display:block;border:1px solid var(--border);border-radius:3px;background:rgba(0,0,0,.3)}
+
+/* ROCKET */
+.rocket-scene{height:120px;background:linear-gradient(90deg,#060612 0%,#090920 50%,#04040e 100%);border:1px solid var(--border);border-radius:4px;position:relative;overflow:hidden;margin-bottom:1rem}
+.r-star-mini{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%}
+.rocket-obj{position:absolute;top:50%;transform:translateY(-50%);font-size:3rem;right:130px;transition:none;filter:drop-shadow(0 0 14px rgba(255,150,50,.45))}
+.exhaust-obj{position:absolute;top:50%;transform:translateY(-50%);font-size:2.2rem;right:180px;opacity:0;transition:none}
+.glow-trail{position:absolute;top:50%;transform:translateY(-50%);height:8px;right:180px;width:0;background:linear-gradient(90deg,transparent,rgba(255,120,40,.5),rgba(255,200,80,.3));border-radius:4px;opacity:0}
+.speed-lines{position:absolute;inset:0;pointer-events:none;opacity:0}
+.sp-line{position:absolute;height:1px;background:linear-gradient(90deg,transparent,rgba(255,200,100,.2),transparent);width:100%;top:var(--t)}
+.rocket-data{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1.2rem}
+@media(max-width:540px){.rocket-data{grid-template-columns:repeat(2,1fr)}}
+.r-data-item{background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:3px;padding:.7rem 1rem}
+.r-data-label{font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.r-data-val{font-family:'Playfair Display',serif;font-size:1.2rem;font-style:italic;color:var(--gold-light)}
+
+/* EXAMPLES */
+.examples-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:1rem;margin-bottom:5rem}
+.example-card{background:var(--surface);border:1px solid var(--border);padding:1.8rem;border-radius:2px;transition:transform .3s,box-shadow .3s,border-color .3s}
+.example-card:hover{transform:translateY(-5px);box-shadow:0 15px 40px rgba(0,0,0,.5);border-color:rgba(201,168,76,.35)}
+.example-icon{font-size:2.2rem;margin-bottom:1rem}
+.example-law{font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem}
+.example-title{font-family:'Playfair Display',serif;font-size:1.12rem;font-weight:700;margin-bottom:.6rem}
+.example-desc{font-size:.87rem;line-height:1.8;color:#c4c0cc}
+
+/* BIO */
+.bio-grid{display:grid;grid-template-columns:1fr 2fr;gap:4rem;align-items:start;margin-bottom:5rem}
+@media(max-width:660px){.bio-grid{grid-template-columns:1fr}}
+.bio-portrait{background:var(--surface);border:1px solid var(--border);padding:2rem;text-align:center}
+.bio-emoji{font-size:5rem;display:block;margin-bottom:1rem}
+.bio-name{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;margin-bottom:.3rem}
+.bio-dates{font-size:.78rem;color:var(--muted);letter-spacing:.1em}
+.bio-stat{display:flex;align-items:flex-start;gap:.6rem;text-align:left;font-size:.8rem;line-height:1.6;color:#c4c0cc;margin-top:.7rem}
+.bio-text p{font-size:.95rem;line-height:1.9;color:#d4d0dc;margin-bottom:1.3rem}
+.bio-text strong{color:var(--cream);font-weight:500}
+.timeline{border-left:1px solid var(--border);padding-left:2rem;margin-top:1.5rem}
+.timeline-item{position:relative;margin-bottom:1.2rem;font-size:.87rem;line-height:1.65;color:#c4c0cc}
+.timeline-item::before{content:'';position:absolute;left:-2.38rem;top:.45rem;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.timeline-year{font-family:'Playfair Display',serif;color:var(--gold);font-weight:700;margin-right:.5rem}
+
+/* QUIZ */
+.quiz-section{background:linear-gradient(135deg,var(--surface) 0%,#0f0f18 100%);border:1px solid var(--border);padding:3rem;margin-bottom:5rem}
+.progress-bar{height:3px;background:rgba(255,255,255,.07);border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent1),var(--gold));border-radius:2px;transition:width .4s ease}
+.quiz-q{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.5rem;line-height:1.45;color:var(--cream)}
+.quiz-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-bottom:1rem}
+.quiz-opt{background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--cream);padding:.95rem 1.2rem;font-family:'DM Sans',sans-serif;font-size:.88rem;cursor:pointer;transition:all .2s;border-radius:2px;text-align:left}
+.quiz-opt:hover{border-color:var(--gold);color:var(--gold)}
+.quiz-opt.correct{background:rgba(61,191,156,.15);border-color:var(--accent3);color:var(--accent3)}
+.quiz-opt.wrong{background:rgba(255,90,90,.12);border-color:var(--accent2);color:var(--accent2)}
+.quiz-feedback{font-size:.88rem;color:var(--muted);min-height:1.5rem;margin-top:.6rem;line-height:1.65}
+.quiz-next{margin-top:1rem;display:none}
+
+footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:3rem 2rem;text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.1em}
+footer strong{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<section class="hero">
+  <div class="newton-circle">🍎</div>
+  <div class="hero-badge">Lënda e Fizikës — Klasa X-10</div>
+  <h1 class="hero-title">Ligjet e<br><span>Njutonit</span></h1>
+  <p class="hero-subtitle">Tri ligje themelore që shpjegojnë lëvizjen e çdo trupi në univers — nga një mollë që bie, deri te raketa kozmike që çan atmosferën.</p>
+  <p class="hero-author">Sir <strong>Isaac Newton</strong> · Principia Mathematica · 1687</p>
+  <div class="scroll-hint">Lëviz poshtë</div>
+</section>
+
+<div class="wrap">
+
+  <!-- FACTS -->
+  <div class="reveal" style="margin-bottom:5rem">
+    <div class="facts-strip">
+      <div class="fact-item"><div class="fact-num">3</div><div class="fact-desc">Ligje që ndryshuan fizikën</div></div>
+      <div class="fact-item"><div class="fact-num">1687</div><div class="fact-desc">Viti i botimit të Principia</div></div>
+      <div class="fact-item"><div class="fact-num">9.8</div><div class="fact-desc">m/s² — Nxitimi i gravitetit</div></div>
+      <div class="fact-item"><div class="fact-num">84</div><div class="fact-desc">Vjet jetoi Isaac Newton</div></div>
+    </div>
+  </div>
+
+  <!-- LAWS -->
+  <div class="reveal">
+    <p class="section-label">Themeletet e mekanikës klasike</p>
+    <h2 class="section-heading">Tre Ligjet <em>Universale</em></h2>
+  </div>
+
+  <div class="laws-grid reveal">
+    <div class="law-card">
+      <div class="law-number">I</div>
+      <div class="law-roman">Ligji i Parë</div>
+      <h3 class="law-title">Ligji i Inercisë</h3>
+      <p class="law-alt">Parimi i vazhdimësisë</p>
+      <p class="law-desc">Çdo trup qëndron në gjendjen e tij të qetësisë ose të lëvizjes së drejtë uniforme, nëse nuk vepron mbi të ndonjë forcë e jashtme rezultante.</p>
+      <div class="formula">ΣF = 0 ⟹ a = 0<small>Shuma e forcave zero → nuk ka nxitim</small></div>
+      <div class="law-extra">
+        <strong>Ç'është inertia?</strong> Inertia është prirja natyrore e çdo trupi për të rezistuar ndryshimit të gjendjes së lëvizjes. Sa më e madhe masa, aq më e madhe inertia.<br><br>
+        <strong>Shembull:</strong> Lëshon top në hapësirë pa gravitet dhe fërkimi — ai lëviz pafundësisht! Kjo është inertia në formën e saj të pastër.<br><br>
+        <strong>Matematikisht:</strong> Nëse v₀ = 10 m/s dhe nuk ka forcë, pas 1h, 1 ditë, 1 vit → shpejtësia mbetet 10 m/s.
+      </div>
+    </div>
+    <div class="law-card">
+      <div class="law-number">II</div>
+      <div class="law-roman">Ligji i Dytë</div>
+      <h3 class="law-title">Ligji Bazë i Dinamikës</h3>
+      <p class="law-alt">Forca, masa dhe nxitimi</p>
+      <p class="law-desc">Nxitimi i një trupi është drejtpërdrejtë proporcional me forcën rezultante mbi të dhe inversisht proporcional me masën e tij. Drejtimi i nxitimit = drejtimi i forcës.</p>
+      <div class="formula"><b>F</b> = m · <b>a</b><small>F [N] = masa [kg] × nxitim [m/s²]</small></div>
+      <div class="law-extra">
+        <strong>1 Newton (N)</strong> = forca që i jep 1 kg trupi nxitim 1 m/s².<br><br>
+        <strong>Shembull:</strong> F = 20 N, m = 4 kg → a = F/m = 20/4 = <strong>5 m/s²</strong>.<br><br>
+        <strong>Variante:</strong><br>
+        • a = F / m → gjen nxitimin<br>
+        • m = F / a → gjen masën<br>
+        • F = m × a → gjen forcën
+      </div>
+    </div>
+    <div class="law-card">
+      <div class="law-number">III</div>
+      <div class="law-roman">Ligji i Tretë</div>
+      <h3 class="law-title">Veprimi & Kundërveprim</h3>
+      <p class="law-alt">Aksioni dhe reksioni</p>
+      <p class="law-desc">Për çdo veprim ekziston gjithmonë një kundërveprim i barabartë në madhësi dhe i kundërt në drejtim. Të dy forcat veprojnë mbi trupa të ndryshëm.</p>
+      <div class="formula">F<sub style="font-style:normal;font-size:.7em">AB</sub> = −F<sub style="font-style:normal;font-size:.7em">BA</sub><small>Forca e A mbi B = −Forca e B mbi A</small></div>
+      <div class="law-extra">
+        <strong>Kujdes i rëndësishëm:</strong> Dy forcat veprojnë mbi <strong>trupa të ndryshëm</strong> — kurrë mbi të njëjtin trup. Prandaj nuk anulohen!<br><br>
+        <strong>Shembull i qartë:</strong> Kur këmba shtyp tokën poshtë (veprim 500 N) → toka të shtyn ty lart me 500 N (kundërveprim). Kjo të mban në këmbë!<br><br>
+        <strong>Vlen gjithmonë:</strong> Edhe molla tërheq Tokën lart me të njëjtën forcë si Toka e tërheq mollen — por Toka ka masë shumë të madhe!
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMOS -->
+  <div class="reveal">
+    <p class="section-label">Demonstrime interaktive</p>
+    <h2 class="section-heading">Eksperimento <em>Vetë</em></h2>
+  </div>
+
+  <div class="demo-wrap reveal">
+
+    <!-- BALL DEMO -->
+    <div class="demo-section">
+      <div class="demo-header">
+        <div class="demo-header-icon" style="background:rgba(77,127,255,.15);border:1px solid rgba(77,127,255,.3)">⚽</div>
+        <div class="demo-header-text">
+          <h3>Ligji i Parë — Inertia e Topit</h3>
+          <p>Shiko si inertia e mban topin në lëvizje — dhe si fërkimi e ngadalëson e ndalon atë gradualisht</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="demo-info">
+          <strong>Si funksionon?</strong> Kur i japësh forcë topit, ai fillon të lëvizë. Pa fërkimi (si në hapësirë), ai <strong>nuk ndalet kurrë</strong> — kjo është inertia e Ligjit I! Kur aktivizon fërkimin, forca e fërkimit kundërshton lëvizjen dhe topi ngadalësohet gradualisht deri sa ndalet. Shpejtësia matet në kohë reale.
+        </div>
+        <div class="ball-scene" id="ballScene" style="height:140px;">
+          <div class="ground-line"></div>
+          <div class="friction-bar" id="frictionBar"></div>
+          <div class="ball-shadow" id="ballShadow"></div>
+          <div class="ball-obj" id="ballObj" style="background:radial-gradient(circle at 33% 30%,#7ab0ff,#1a4acc,#0a1f6e)">⚽</div>
+          <div class="status-badge" id="statusBadge" style="color:var(--muted);border-color:rgba(160,154,175,.2)">● Qetësi</div>
+        </div>
+        <div class="vel-meter" style="margin-top:1rem;">
+          <span class="vel-label">Shpejtësia</span>
+          <div class="vel-bar-wrap"><div class="vel-bar" id="velBar"></div></div>
+          <span class="vel-num" id="velNum">0.0 m/s</span>
+        </div>
+        <div class="btn-row" style="margin-top:1.4rem;">
+          <button class="demo-btn" onclick="pushBall()">▶ Shtyj topin</button>
+          <button class="demo-btn blue" onclick="pushBallFast()">⚡ Shtyj fort</button>
+          <button class="demo-btn red" onclick="activateFriction()">⚠ Aktivizo fërkimin</button>
+          <button class="demo-btn green" onclick="resetBall()">↺ Resetë</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- F=ma DEMO -->
+    <div class="demo-section">
+      <div class="demo-header">
+        <div class="demo-header-icon" style="background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3)">⚖️</div>
+        <div class="demo-header-text">
+          <h3>Ligji i Dytë — F = m · a</h3>
+          <p>Ndrysho masën dhe forcën — shiko si ndryshon nxitimi dhe vizualizimi në kohë reale</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="demo-info">
+          <strong>Si lexohet grafiku?</strong> Kubi blu tregon <strong>masën (m)</strong> — sa më i madh kubi, aq më e rëndë. Shigjeta portokalli tregon <strong>forcën (F)</strong>. Vija e gjelbërt e ndotshme tregon <strong>nxitimin (a)</strong>. Formula: <strong>a = F ÷ m</strong>. Rrit forcën → nxitim më i madh. Rrit masën → nxitim më i vogël!
+        </div>
+        <div class="fma-grid">
+          <div class="slider-group">
+            <label style="color:var(--accent1)">Masa: <strong id="massVal">5</strong> kg</label>
+            <input type="range" id="massSlider" min="1" max="20" value="5">
+          </div>
+          <div class="slider-group">
+            <label style="color:var(--accent3)">Forca: <strong id="forceVal">10</strong> N</label>
+            <input type="range" id="forceSlider" min="1" max="60" value="10">
+          </div>
+        </div>
+        <div class="fma-result">
+          <div>
+            <div class="fma-result-label">Nxitimi (a = F ÷ m)</div>
+            <div><span class="fma-result-val" id="accelResult">2.00</span><span class="fma-result-unit">m/s²</span></div>
+          </div>
+          <div style="font-family:'Playfair Display',serif;font-style:italic;color:var(--muted);font-size:.9rem" id="fmaEquation">10 N ÷ 5 kg = 2.00 m/s²</div>
+        </div>
+        <canvas id="fmaCanvas" height="110"></canvas>
+      </div>
+    </div>
+
+    <!-- ROCKET DEMO -->
+    <div class="demo-section">
+      <div class="demo-header">
+        <div class="demo-header-icon" style="background:rgba(61,191,156,.12);border:1px solid rgba(61,191,156,.3)">🚀</div>
+        <div class="demo-header-text">
+          <h3>Ligji i Tretë — Veprimi & Kundërveprim</h3>
+          <p>Shiko motorin e raketës: gazet hidhen prapa me forcë gjigande → raketa nxitet përpara me të njëjtën forcë</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="demo-info">
+          <strong>Pse fluturon raketa?</strong> Motori djeg lëndën djegëse dhe hedh gazet <strong>prapa</strong> (ky është VEPRIMI). Sipas Ligjit III, gazet ushtrojnë forcë të barabartë mbi raketën duke e shtyrë <strong>përpara</strong> (KUNDËRVEPRIM). Kjo ndodh edhe në hapësirë ku nuk ka asgjë!
+        </div>
+        <div class="rocket-data" style="margin-bottom:1.5rem;">
+          <div class="r-data-item"><div class="r-data-label">Faza</div><div class="r-data-val" id="rPhase">Gati 🔋</div></div>
+          <div class="r-data-item"><div class="r-data-label">Shpejtësia</div><div class="r-data-val" id="rSpeed">0 m/s</div></div>
+          <div class="r-data-item"><div class="r-data-label">Nxitimi</div><div class="r-data-val" id="rAccelD">0 m/s²</div></div>
+          <div class="r-data-item"><div class="r-data-label">Shtytja</div><div class="r-data-val" id="rForce">0 kN</div></div>
+        </div>
+        <div class="rocket-scene" id="rocketScene" style="height:140px;">
+          <div id="rocketStarsWrap"></div>
+          <div class="speed-lines" id="speedLines">
+            <div class="sp-line" style="--t:18%"></div>
+            <div class="sp-line" style="--t:38%"></div>
+            <div class="sp-line" style="--t:58%"></div>
+            <div class="sp-line" style="--t:78%"></div>
+          </div>
+          <div class="glow-trail" id="glowTrail"></div>
+          <div class="exhaust-obj" id="exhaustEl">🔥</div>
+          <div class="rocket-obj" id="rocketEl">🚀</div>
+        </div>
+        <div class="btn-row" style="margin-top:1.4rem;">
+          <button class="demo-btn" onclick="launchRocket()">🚀 Ndiz motorin</button>
+          <button class="demo-btn blue" onclick="boostRocket()">⚡ Boost!</button>
+          <button class="demo-btn green" onclick="resetRocket()">↺ Resetë</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLES -->
+  <div class="reveal">
+    <p class="section-label">Shembuj nga jeta e përditshme</p>
+    <h2 class="section-heading">Ligjet <em>rreth nesh</em></h2>
+  </div>
+
+  <div class="examples-grid reveal">
+    <div class="example-card">
+      <div class="example-icon">🚗</div>
+      <div class="example-law">Ligji I — Inertia</div>
+      <h4 class="example-title">Rripa i sigurimit</h4>
+      <p class="example-desc">Kur makina ndalet papritur nga 60 km/h, trupi yt vazhdon me 60 km/h (inertia). Pa rripin, do goditje xhamin me forcë të madhe. Rripa aplikon forcën e kundërt duke të ndalur.</p>
+    </div>
+    <div class="example-card">
+      <div class="example-icon">🌍</div>
+      <div class="example-law">Ligji I — Inertia</div>
+      <h4 class="example-title">Planetët në orbitë</h4>
+      <p class="example-desc">Planetet lëvizin sepse nuk ka fërkimi në hapësirë. Graviteti i Diellit i "përkulë" rrugën, por inertia i mban duke lëvizur. Pa gravitin, do iknin drejt e në hapësirë!</p>
+    </div>
+    <div class="example-card">
+      <div class="example-icon">🏋️</div>
+      <div class="example-law">Ligji II — F = m·a</div>
+      <h4 class="example-title">Ngritja e peshave</h4>
+      <p class="example-desc">Pesha 100 kg kërkon minimumi F = 100×9.8 = 980 N për ta mbajtur. Për ta ngritur me a = 1 m/s² duhet F = 100×(9.8+1) = 1080 N ekstra!</p>
+    </div>
+    <div class="example-card">
+      <div class="example-icon">⚽</div>
+      <div class="example-law">Ligji II — F = m·a</div>
+      <h4 class="example-title">Goditja e topit</h4>
+      <p class="example-desc">Top futbolli m = 0.43 kg. Goditje me F = 430 N: a = 430/0.43 = 1000 m/s²! Brenda 0.01s topi arrin ~10 m/s — profesionistët arrijnë 150 km/h!</p>
+    </div>
+    <div class="example-card">
+      <div class="example-icon">🚀</div>
+      <div class="example-law">Ligji III — Vep. & Kundërvep.</div>
+      <h4 class="example-title">Raketa Saturn V</h4>
+      <p class="example-desc">Hidhnin 13 ton lëndë djegëse/sek me 2.5 km/s (veprim) → 34.5 milion Newton shtytje (kundërveprim). U dërgua njeriu në Hënë me këtë forcë!</p>
+    </div>
+    <div class="example-card">
+      <div class="example-icon">🏊</div>
+      <div class="example-law">Ligji III — Vep. & Kundërvep.</div>
+      <h4 class="example-title">Notimi</h4>
+      <p class="example-desc">Dora shtyp ujin prapa (veprim) → uji shtyp notësin përpara (kundërveprim). Sa më e fortë "goditja" e ujit, aq më i shpejtë notuesi. Peshqit veprojnë njëlloj me pendët!</p>
+    </div>
+    <div class="example-card">
+      <div class="example-icon">🍎</div>
+      <div class="example-law">Ligji II — Graviteti</div>
+      <h4 class="example-title">Rënia e lirë</h4>
+      <p class="example-desc">g = 9.8 m/s². Mollë 0.1 kg: F = 0.98 N. Pas 1s: v = 9.8 m/s, lartësia rënë = 4.9 m. Pas 2s: v = 19.6 m/s — dhe vazhdon të shpejtohet!</p>
+    </div>
+    <div class="example-card">
+      <div class="example-icon">🚂</div>
+      <div class="example-law">Ligji I — Inertia masive</div>
+      <h4 class="example-title">Treni gjigand</h4>
+      <p class="example-desc">Tren 500 ton ka inerci kolosale. Frenave u duhen 1–2 km të ndalojnë trenin nga 100 km/h! Kjo shpjegon pse sinjalet hekurudhore vendosen kaq larg stacioneve.</p>
+    </div>
+  </div>
+
+  <!-- BIO -->
+  <div class="reveal">
+    <p class="section-label">Biografia</p>
+    <h2 class="section-heading">Sir Isaac <em>Newton</em></h2>
+  </div>
+
+  <div class="bio-grid reveal">
+    <div class="bio-portrait">
+      <span class="bio-emoji">🎓</span>
+      <div class="bio-name">Isaac Newton</div>
+      <div class="bio-dates">4 Janar 1643 — 31 Mars 1727</div>
+      <div class="divider" style="margin:1.2rem auto;width:40px"></div>
+      <div class="bio-stat">🏛️ Woolsthorpe, Lincolnshire, Angli</div>
+      <div class="bio-stat">📚 Universiteti Trinity, Cambridge</div>
+      <div class="bio-stat">🔭 Matematikë · Fizikë · Astronomi · Optikë</div>
+      <div class="bio-stat">✍️ "Principia Mathematica" (1687)</div>
+      <div class="bio-stat">⚗️ Zbuloi Kalkulusin dhe Optikën</div>
+      <div class="bio-stat">🏅 Kavalier "Sir" nga Mbretëresha Anne, 1705</div>
+    </div>
+    <div class="bio-text">
+      <p><strong>Isaac Newton</strong> lindi prematurisht më 4 Janar 1643 në Woolsthorpe, Angli. Babai i tij kishte vdekur para lindjes dhe nëna u martua sërisht, duke e lënë Isaakin me gjyshen. Pavarësisht fëmijërisë së vështirë, shfaqi talent të jashtëzakonshëm shkencor.</p>
+      <p>Gjatë viteve 1665–1666, kur Universiteti i Cambridge u mbyll për shkak të murtajës, Newton u kthye në shtëpi. Gjatë atyre dy viteve zbuloi <strong>kalkulusin</strong>, zhvilloi teorinë e <strong>gravitetit</strong>, dhe bëri eksperimentet e tij të para mbi <strong>dritën dhe ngjyrat</strong>. Kjo periudhë quhet "Annus Mirabilis" — Viti i Mrekullive.</p>
+      <p>Legjendat thotë se molla e rënë dha frymëzimin — por Newton kuptoi diçka të jashtëzakonshme: e njëjta forcë që tërheq mollen, mban <strong>Hënën në orbitë</strong>! Ai zgjati këtë ide për të shpjeguar lëvizjen e të gjithë planetëve — ligji i <strong>gravitetit universal</strong>.</p>
+      <p>Në 1687 botoi <em>"Principia Mathematica"</em> — quhet shpesh si <strong>libri më me ndikim në histori të shkencës</strong>. Einstein vetë tha: "Nuk ka ndonjë mendim tjetër individual që ka kontribuar më shumë në kuptimin tonë të natyrës fizike."</p>
+      <div class="timeline">
+        <div class="timeline-item"><span class="timeline-year">1643</span>Lind prematurisht në Woolsthorpe. Babai kishte vdekur 3 muaj para.</div>
+        <div class="timeline-item"><span class="timeline-year">1661</span>Hyn në Universitetin Trinity, Cambridge si student i varfër.</div>
+        <div class="timeline-item"><span class="timeline-year">1665–66</span>"Annus Mirabilis" — gravitet, kalkulusi, optika. Gjeni i 22 vjeç!</div>
+        <div class="timeline-item"><span class="timeline-year">1672</span>Prezanton teleskopun reflektues dhe teorinë se drita është e bardhë — mix ngjyrash.</div>
+        <div class="timeline-item"><span class="timeline-year">1687</span>Boton "Principia Mathematica" — revolucion total në fizikë.</div>
+        <div class="timeline-item"><span class="timeline-year">1696</span>Bëhet Kryetar i Monedhërisë Mbretërore — godet falsifikatorët e monedhave!</div>
+        <div class="timeline-item"><span class="timeline-year">1705</span>Titullohet "Sir Isaac Newton" nga Mbretëresha Anne — i pari shkencëtar me titull!</div>
+        <div class="timeline-item"><span class="timeline-year">1727</span>Ndahet nga jeta në 84 vjeç. Varrosur me nderime në Westminster Abbey, Londër.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="reveal">
+    <p class="section-label">Testo njohuritë</p>
+    <h2 class="section-heading">Mini <em>Kuiz</em></h2>
+  </div>
+
+  <div class="quiz-section reveal">
+    <div id="quizContent">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <p id="quizCounter" style="font-size:.75rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:1rem"></p>
+      <p class="quiz-q" id="quizQ"></p>
+      <div class="quiz-options" id="quizOpts"></div>
+      <p class="quiz-feedback" id="quizFeedback"></p>
+      <button class="demo-btn quiz-next" id="quizNext" onclick="nextQuestion()">Pyetja tjetër →</button>
+    </div>
+    <div id="quizResult" style="display:none;text-align:center;padding:2rem 0">
+      <div style="font-size:3.5rem;margin-bottom:1rem" id="scoreEmoji">🏆</div>
+      <div style="font-family:'Playfair Display',serif;font-size:2.5rem;color:var(--gold);margin-bottom:.5rem" id="scoreText"></div>
+      <p style="color:var(--muted);font-size:.92rem;line-height:1.6" id="scoreMsg"></p>
+      <button class="demo-btn" style="margin-top:1.5rem" onclick="restartQuiz()">↺ Fillo sërisht</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>📐 <strong>Ligjet e Njutonit</strong> — Prezantim edukativ · Lënda e Fizikës · Klasa X-10</p>
+  <p style="margin-top:.5rem">Bazuar në <strong>Sir Isaac Newton</strong> · Philosophiæ Naturalis Principia Mathematica (1687)</p>
+</footer>
+
+<script>
+// STARS
+const sc=document.getElementById('stars');
+for(let i=0;i<130;i++){const s=document.createElement('div');s.className='star';const z=Math.random()*2.5+.5;s.style.cssText=`width:${z}px;height:${z}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--o:${.3+Math.random()*.7};animation-delay:${Math.random()*5}s`;sc.appendChild(s)}
+
+// Rocket scene stars
+const rsw=document.getElementById('rocketStarsWrap');
+for(let i=0;i<30;i++){const s=document.createElement('div');s.className='r-star-mini';s.style.cssText=`top:${Math.random()*100}%;left:${Math.random()*100}%;opacity:${.2+Math.random()*.5}`;rsw.appendChild(s)}
+
+// REVEAL
+const obs=new IntersectionObserver(e=>{e.forEach(n=>{if(n.isIntersecting)n.target.classList.add('visible')})},{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ═══════════════════════════════════
+// BALL DEMO
+// ═══════════════════════════════════
+let bAnim=null,bPos=15,bVel=0,bFric=false,bRunning=false;
+const bEl=document.getElementById('ballObj');
+const bShadow=document.getElementById('ballShadow');
+const fBar=document.getElementById('frictionBar');
+const vBar=document.getElementById('velBar');
+const vNum=document.getElementById('velNum');
+const sBadge=document.getElementById('statusBadge');
+const bScene=document.getElementById('ballScene');
+
+function setStatus(txt,col){sBadge.textContent=txt;sBadge.style.color=col;sBadge.style.borderColor=col+'55'}
+
+function runBall(){
+  if(bFric) bVel*=.955;
+  bPos+=bVel;
+  const mx=bScene.offsetWidth-62;
+  if(bPos>=mx){bPos=mx;bVel=-Math.abs(bVel)*.5;}
+  if(bPos<=15){bPos=15;bVel=Math.abs(bVel)*.5;}
+  bEl.style.left=bPos+'px';
+  bShadow.style.left=(bPos+5)+'px';
+  bEl.style.transform=`rotate(${bPos*1.8}deg)`;
+  const spd=Math.abs(bVel);
+  vBar.style.width=Math.min(spd/12,1)*100+'%';
+  vNum.textContent=(spd*2.8).toFixed(1)+' m/s';
+  if(bFric&&spd<.12){bVel=0;bRunning=false;setStatus('■ Ndalu — fërkimi e ndaloi','#ff5a5a');vBar.style.width='0';vNum.textContent='0.0 m/s';fBar.style.opacity='0';return;}
+  setStatus(bFric?'⚠ Fërkimi aktiv…':'▶ Inertia aktive — pa ndalesë!',bFric?'#ff5a5a':'#4d7fff');
+  bAnim=requestAnimationFrame(runBall);
+}
+function pushBall(){bFric=false;fBar.style.opacity='0';bVel=5+Math.random()*1.5;if(!bRunning){bRunning=true;cancelAnimationFrame(bAnim);runBall()}setStatus('▶ Inertia aktive — pa ndalesë!','#4d7fff')}
+function pushBallFast(){bFric=false;fBar.style.opacity='0';bVel=11;bRunning=true;cancelAnimationFrame(bAnim);runBall();setStatus('⚡ Shpejtësi e lartë!','#e8cc7a')}
+function activateFriction(){if(!bRunning)return;bFric=true;fBar.style.opacity='1';setStatus('⚠ Fërkimi aktiv…','#ff5a5a')}
+function resetBall(){cancelAnimationFrame(bAnim);bAnim=null;bPos=15;bVel=0;bFric=false;bRunning=false;bEl.style.left='15px';bShadow.style.left='20px';bEl.style.transform='rotate(0)';fBar.style.opacity='0';vBar.style.width='0';vNum.textContent='0.0 m/s';setStatus('● Qetësi','#a09aaf')}
+
+// ═══════════════════════════════════
+// F=ma DEMO
+// ═══════════════════════════════════
+const mSlider=document.getElementById('massSlider'),fSlider=document.getElementById('forceSlider');
+const mVal=document.getElementById('massVal'),fVal=document.getElementById('forceVal');
+const aRes=document.getElementById('accelResult'),fEq=document.getElementById('fmaEquation');
+const cv=document.getElementById('fmaCanvas'),cx=cv.getContext('2d');
+
+function drawFMA(){
+  cv.width=cv.offsetWidth;cv.height=110;
+  const m=+mSlider.value,F=+fSlider.value,a=F/m;
+  const w=cv.width,h=110;
+  cx.clearRect(0,0,w,h);
+  cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(0,0,w,h);
+  // ground
+  cx.strokeStyle='rgba(255,255,255,.07)';cx.lineWidth=1;
+  cx.beginPath();cx.moveTo(0,h-14);cx.lineTo(w,h-14);cx.stroke();
+  // block
+  const bs=Math.min(20+m*2.5,72),bx=90,by=h-14-bs;
+  const g=cx.createLinearGradient(bx-bs/2,by,bx+bs/2,by+bs);
+  g.addColorStop(0,'rgba(77,127,255,.55)');g.addColorStop(1,'rgba(20,50,180,.35)');
+  cx.fillStyle=g;cx.strokeStyle='rgba(77,127,255,.8)';cx.lineWidth=1.5;
+  cx.fillRect(bx-bs/2,by,bs,bs);cx.strokeRect(bx-bs/2,by,bs,bs);
+  cx.fillStyle='#dedad0';cx.font=`bold ${Math.max(9,13-m/5)}px DM Sans`;cx.textAlign='center';
+  cx.fillText(`${m} kg`,bx,by+bs/2+5);
+  // force arrow
+  const maxA=w*.52,aLen=(F/60)*maxA,ax=bx+bs/2+10,ay=by+bs/2,ae=ax+aLen;
+  const ag=cx.createLinearGradient(ax,0,ae,0);
+  ag.addColorStop(0,'rgba(201,168,76,.35)');ag.addColorStop(1,'#c9a84c');
+  cx.strokeStyle=ag;cx.lineWidth=3;
+  cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(ae,ay);cx.stroke();
+  cx.fillStyle='#c9a84c';cx.beginPath();cx.moveTo(ae+12,ay);cx.lineTo(ae,ay-7);cx.lineTo(ae,ay+7);cx.closePath();cx.fill();
+  cx.fillStyle='#e8cc7a';cx.font='bold 12px DM Sans';cx.textAlign='left';
+  cx.fillText(`F = ${F} N`,ae+16,ay+4);
+  // accel indicator
+  const ac=a>10?'#ff9966':a>5?'#ffcc44':'#3dbf9c';
+  const aIndicatorLen=Math.min(a*9,w-bx-30);
+  cx.strokeStyle=ac;cx.lineWidth=2;cx.setLineDash([4,3]);
+  cx.beginPath();cx.moveTo(bx,by-10);cx.lineTo(bx+aIndicatorLen,by-10);cx.stroke();
+  cx.setLineDash([]);
+  cx.fillStyle=ac;cx.beginPath();cx.moveTo(bx+aIndicatorLen+9,by-10);cx.lineTo(bx+aIndicatorLen,by-16);cx.lineTo(bx+aIndicatorLen,by-4);cx.closePath();cx.fill();
+  cx.fillStyle=ac;cx.font='bold 11px DM Sans';cx.textAlign='left';
+  cx.fillText(`a = ${a.toFixed(2)} m/s²`,bx+aIndicatorLen+13,by-7);
+}
+
+function updateFMA(){
+  const m=+mSlider.value,F=+fSlider.value,a=(F/m).toFixed(2);
+  mVal.textContent=m;fVal.textContent=F;aRes.textContent=a;
+  fEq.textContent=`${F} N ÷ ${m} kg = ${a} m/s²`;
+  drawFMA();
+}
+mSlider.addEventListener('input',updateFMA);
+fSlider.addEventListener('input',updateFMA);
+updateFMA();
+window.addEventListener('resize',updateFMA);
+
+// ═══════════════════════════════════
+// ROCKET DEMO
+// ═══════════════════════════════════
+let rAnim=null,rX=0,rVel=0,rAccum=0,rOn=false,rBoost=false;
+const rEl=document.getElementById('rocketEl'),eEl=document.getElementById('exhaustEl');
+const gTrail=document.getElementById('glowTrail'),spLines=document.getElementById('speedLines');
+const rScene=document.getElementById('rocketScene');
+const rPhaseEl=document.getElementById('rPhase'),rSpeedEl=document.getElementById('rSpeed');
+const rAccelEl=document.getElementById('rAccelD'),rForceEl=document.getElementById('rForce');
+
+function moveRocket(){
+  const thrust=rBoost?1.6:.5;
+  rAccum+=thrust;
+  rVel=Math.min(rVel+rAccum*.0035,20);
+  rX+=rVel;
+  if(rX>=rScene.offsetWidth+120){rOn=false;return;}
+  rEl.style.right=(130-rX)+'px';
+  eEl.style.right=(182-rX)+'px';
+  const tLen=Math.min(rVel*12,200);
+  gTrail.style.width=tLen+'px';
+  gTrail.style.right=(182-rX)+'px';
+  gTrail.style.opacity=Math.min(rVel/18,.85)+'';
+  if(rVel>5){
+    spLines.style.opacity=Math.min((rVel-5)/12,.65)+'';
+    spLines.querySelectorAll('.sp-line').forEach((l,i)=>{l.style.transform=`translateX(${-rX*(.8+i*.1)}px)`});
+  }
+  rPhaseEl.textContent=rBoost?'BOOST 🔥🔥':rVel<2?'Ndezje…🔋':rVel<7?'Nxitim 🚀':rVel<14?'Kryqëzim 💨':'Shpejtësi maks! ⚡';
+  rSpeedEl.textContent=(rVel*32).toFixed(0)+' m/s';
+  rAccelEl.textContent=(rAccum*.07).toFixed(1)+' m/s²';
+  rForceEl.textContent=(rVel*5.5).toFixed(0)+' kN';
+  eEl.style.fontSize=(1.8+rVel*.1)+'rem';
+  rEl.style.filter=`drop-shadow(0 0 ${8+rVel*.8}px rgba(255,150,50,${.35+rVel*.02}))`;
+  rAnim=requestAnimationFrame(moveRocket);
+}
+function launchRocket(){
+  if(rOn)return;
+  rX=0;rVel=0;rAccum=0;rBoost=false;rOn=true;
+  eEl.style.opacity='1';gTrail.style.opacity='0';
+  rEl.style.right='130px';eEl.style.right='182px';gTrail.style.right='182px';
+  cancelAnimationFrame(rAnim);moveRocket();
+}
+function boostRocket(){if(!rOn){launchRocket();setTimeout(()=>{rBoost=true},300);}else rBoost=true;}
+function resetRocket(){
+  cancelAnimationFrame(rAnim);rAnim=null;rOn=false;rBoost=false;
+  rX=0;rVel=0;rAccum=0;
+  rEl.style.right='130px';rEl.style.filter='drop-shadow(0 0 14px rgba(255,150,50,.45))';
+  eEl.style.right='182px';eEl.style.opacity='0';eEl.style.fontSize='2.2rem';
+  gTrail.style.opacity='0';gTrail.style.width='0';
+  spLines.style.opacity='0';
+  spLines.querySelectorAll('.sp-line').forEach(l=>{l.style.transform='none'});
+  rPhaseEl.textContent='Gati 🔋';rSpeedEl.textContent='0 m/s';rAccelEl.textContent='0 m/s²';rForceEl.textContent='0 kN';
+}
+
+// ═══════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════
+const Qs=[
+  {q:"Cili ligj shpjegon pse rripa i sigurimit na mbron në aksident?",opts:["Ligji i Parë — Inertia","Ligji i Dytë — F=ma","Ligji i Tretë — Vep.&Kundërvep.","Ligji i Gravitetit"],c:0,fb:"✅ Saktë! Trupi yt ka inerci dhe vazhdon me shpejtësinë e mëparshme kur makina ndalet papritur. Rripa aplikon forcën e kundërt!"},
+  {q:"Nëse dyfishon masën dhe mban forcën konstante, çfarë ndodh me nxitimin?",opts:["Dyfishohet","Mbetet njësoj","Përgjysmohet","Bëhet zero"],c:2,fb:"✅ Saktë! a = F/m. Nëse m×2, atëherë a÷2. Masa e madhe = nxitim i vogël për të njëjtën forcë!"},
+  {q:"Cila është formula e saktë e Ligjit të Dytë?",opts:["F = m/a","F = m + a","F = m · a","a = F + m"],c:2,fb:"✅ Saktë! F = m × a. Mund ta rishkruajmë si: a = F/m ose m = F/a sipas nevojës."},
+  {q:"Pse raketa lëviz në hapësirë ku nuk ka ajër?",opts:["Ka rrota të fshehura","Ligji III — gazet prapa e shtyjnë para","Hapësira e tërheq","Ligji I — inertia e mban"],c:1,fb:"✅ Saktë! Gazet hidhen prapa me forcë (veprim) → raketa nxitet para me forcë të barabartë (kundërveprim). Nuk ka nevojë për ajër!"},
+  {q:"Cili trup ka inerci më të madhe?",opts:["Gur 1 kg","Makinë 1500 kg","Mollë 0.2 kg","Top tenisi 0.06 kg"],c:1,fb:"✅ Saktë! Masa = Inertia. Makina 1500 kg ka inerci 1500x më të madhe se guri 1 kg!"},
+  {q:"Vitet 1665–66 quhen 'Annus Mirabilis' sepse Newton zbuloi:",opts:["Vetëm gravitetin","Vetëm kalkulusin","Gravitetin, kalkulusin dhe optikën njëherazi","Ligjin e tretë"],c:2,fb:"✅ Saktë! Brenda dy viteve gjatë murtajës, Newton 22-vjeçar bëri disa prej zbulimeve më të mëdha shkencore të historisë!"},
+  {q:"Nëse F = 30 N dhe m = 6 kg, cili është nxitimi?",opts:["180 m/s²","5 m/s²","0.2 m/s²","24 m/s²"],c:1,fb:"✅ Saktë! a = F/m = 30 ÷ 6 = 5 m/s². Gjithmonë ndaj forcën me masën për të gjetur nxitimin!"}
+];
+let qi=0,sc2=0;
+
+function renderQ(){
+  const q=Qs[qi];
+  document.getElementById('progressFill').style.width=(qi/Qs.length*100)+'%';
+  document.getElementById('quizCounter').textContent=`Pyetja ${qi+1} / ${Qs.length}`;
+  document.getElementById('quizQ').textContent=q.q;
+  document.getElementById('quizFeedback').textContent='';
+  document.getElementById('quizNext').style.display='none';
+  const opts=document.getElementById('quizOpts');opts.innerHTML='';
+  q.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='quiz-opt';b.textContent=o;b.onclick=()=>answer(i);opts.appendChild(b)});
+}
+function answer(i){
+  const q=Qs[qi];
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.onclick=null);
+  const btns=document.querySelectorAll('.quiz-opt');
+  if(i===q.c){btns[i].classList.add('correct');sc2++;}
+  else{btns[i].classList.add('wrong');btns[q.c].classList.add('correct');}
+  document.getElementById('quizFeedback').textContent=i===q.c?q.fb:'❌ Jo saktë. Shiko përgjigjen e saktë të shënuar me jeshile.';
+  document.getElementById('quizNext').style.display='inline-flex';
+}
+function nextQuestion(){
+  qi++;
+  if(qi>=Qs.length){
+    document.getElementById('progressFill').style.width='100%';
+    document.getElementById('quizContent').style.display='none';
+    document.getElementById('quizResult').style.display='block';
+    const p=sc2/Qs.length;
+    document.getElementById('scoreText').textContent=`${sc2} / ${Qs.length}`;
+    document.getElementById('scoreEmoji').textContent=p>=.85?'🏆':p>=.6?'🌟':'📖';
+    const msgs=['Provo sërisht! Lexo me kujdes seksionet e ligjeve.','Mirë! Puno pak më shumë te formulat dhe shembujt.','Shumë mirë! Je në rrugën e duhur!','Shkëlqyeshëm! Njutoni do të ishte krenar!','Perfekt! Absolut! Fizikant i ardhshëm! 🎓'];
+    document.getElementById('scoreMsg').textContent=msgs[Math.min(Math.floor(p*5),4)];
+  }else renderQ();
+}
+function restartQuiz(){qi=0;sc2=0;document.getElementById('quizContent').style.display='block';document.getElementById('quizResult').style.display='none';renderQ()}
+renderQ();
+</script>
+</body>
+</html>
